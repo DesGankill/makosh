@@ -37,6 +37,26 @@ public sealed class VisionRateLimiter
         }
     }
 
+    public bool RefundLast()
+    {
+        lock (_gate)
+        {
+            if (_times.Count == 0)
+            {
+                return false;
+            }
+
+            var kept = _times.ToArray()[..^1];
+            _times.Clear();
+            foreach (var stamp in kept)
+            {
+                _times.Enqueue(stamp);
+            }
+
+            return true;
+        }
+    }
+
     void Trim()
     {
         var now = _unixSeconds();

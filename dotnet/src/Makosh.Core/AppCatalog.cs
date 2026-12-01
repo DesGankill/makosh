@@ -79,16 +79,19 @@ public sealed class AppCatalog
         AppEntry? found = null;
         foreach (var pair in _byAlias)
         {
-            if (pair.Key.Contains(key, StringComparison.OrdinalIgnoreCase) ||
-                key.Contains(pair.Key, StringComparison.OrdinalIgnoreCase))
+            // Только alias содержит запрос: "blend" → blender.
+            // Обратное (запрос содержит alias) даёт ложные попадания: command → cmd.
+            if (!pair.Key.Contains(key, StringComparison.OrdinalIgnoreCase))
             {
-                if (found is not null && !string.Equals(found.Id, pair.Value.Id, StringComparison.OrdinalIgnoreCase))
-                {
-                    return null;
-                }
-
-                found = pair.Value;
+                continue;
             }
+
+            if (found is not null && !string.Equals(found.Id, pair.Value.Id, StringComparison.OrdinalIgnoreCase))
+            {
+                return null;
+            }
+
+            found = pair.Value;
         }
 
         return found;

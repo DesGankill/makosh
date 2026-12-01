@@ -171,6 +171,18 @@ public sealed class AgentTests : IDisposable
     }
 
     [Fact]
+    public async Task Blocked_registered_tool_is_not_executed()
+    {
+        var boom = new BoomTool(ToolAccess.Blocked);
+        var fake = new FakeChatClient(
+            FakeChatClient.Tool("boom", "{}"),
+            FakeChatClient.Text("запрещено."));
+        var (agent, _, _) = MakeAgent(fake, [boom]);
+        Assert.Equal("запрещено.", await agent.HandleAsync("бум", "web"));
+        Assert.Equal("Инструмент boom запрещён политикой Makosh.", fake.Calls[1].Messages.Last(item => item.Role == "tool").Content);
+    }
+
+    [Fact]
     public async Task Tool_exception_is_returned_to_the_model()
     {
         var boom = new BoomTool();
@@ -243,12 +255,18 @@ public sealed class AgentTests : IDisposable
 
     sealed class BoomTool : ITool
     {
-        public ToolDefinition Definition { get; } = new()
+        public BoomTool(ToolAccess access = ToolAccess.Safe)
         {
-            Name = "boom",
-            Description = "взрыв",
-            ParametersJson = """{"type":"object","properties":{}}""",
-        };
+            Definition = new()
+            {
+                Name = "boom",
+                Description = "взрыв",
+                ParametersJson = """{"type":"object","properties":{}}""",
+                Access = access,
+            };
+        }
+
+        public ToolDefinition Definition { get; }
 
         public Task<string> ExecuteAsync(JsonElement arguments, CancellationToken cancellationToken) =>
             throw new InvalidOperationException("kaboom");

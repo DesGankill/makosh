@@ -83,6 +83,21 @@ public class OpenAppTests
     }
 
     [Fact]
+    public void Command_does_not_match_cmd_as_a_substring()
+    {
+        Assert.Contains("нет в каталоге", AppLauncher.Open("command", _host), StringComparison.Ordinal);
+        Assert.Contains("нет в каталоге", AppLauncher.Open("steamcmd", _host), StringComparison.Ordinal);
+        Assert.Empty(_host.Processes);
+    }
+
+    [Fact]
+    public void Partial_alias_still_finds_a_unique_app()
+    {
+        Assert.Equal("Запустил blender", AppLauncher.Open("blend", _host));
+        Assert.Equal(["blender"], _host.Processes);
+    }
+
+    [Fact]
     public void Powershell_is_rejected()
     {
         Assert.Contains("нет в каталоге", AppLauncher.Open("powershell", _host), StringComparison.Ordinal);

@@ -11,6 +11,7 @@ public static class ToolCatalog
     {
         Name = "remember",
         Description = "Сохранить факт в долгую память",
+        Access = ToolAccess.Safe,
         ParametersJson =
             """
             {"type":"object","properties":{"key":{"type":"string"},"value":{"type":"string"}},"required":["key","value"]}
@@ -21,6 +22,7 @@ public static class ToolCatalog
     {
         Name = "recall",
         Description = "Найти факты в памяти",
+        Access = ToolAccess.ReadOnly,
         ParametersJson =
             """
             {"type":"object","properties":{"query":{"type":"string"}},"required":["query"]}
@@ -31,6 +33,7 @@ public static class ToolCatalog
     {
         Name = "list_devices",
         Description = "Список подключённых устройств",
+        Access = ToolAccess.ReadOnly,
         ParametersJson = """{"type":"object","properties":{}}""",
     };
 
@@ -38,6 +41,7 @@ public static class ToolCatalog
     {
         Name = "list_files",
         Description = "Список файлов в папке (Рабочий стол, Загрузки, Документы)",
+        Access = ToolAccess.ReadOnly,
         ParametersJson =
             """
             {"type":"object","properties":{"path":{"type":"string"}},"required":["path"]}
@@ -48,6 +52,7 @@ public static class ToolCatalog
     {
         Name = "send_file",
         Description = "Скопировать файл в inbox устройства и отправить ссылку",
+        Access = ToolAccess.ConfirmRequired,
         ParametersJson =
             """
             {"type":"object","properties":{"path":{"type":"string"},"device":{"type":"string","description":"телефон, android, имя устройства"}},"required":["path","device"]}
@@ -58,6 +63,7 @@ public static class ToolCatalog
     {
         Name = "look_screen",
         Description = "Локальный OCR экрана (не картинка). mode=ocr|vision|skip. query — вопрос пользователя, на него и отвечай.",
+        Access = ToolAccess.Safe,
         ParametersJson =
             """
             {"type":"object","properties":{"mode":{"type":"string","enum":["ocr","vision","skip"]},"skip_capture":{"type":"boolean"},"query":{"type":"string"}},"required":["mode"]}
@@ -68,6 +74,7 @@ public static class ToolCatalog
     {
         Name = "open_app",
         Description = "Открыть приложение по короткому имени из каталога (blender, steam, discord, youtube, calc). Не передавай путь к exe.",
+        Access = ToolAccess.Safe,
         ParametersJson =
             """
             {"type":"object","properties":{"name":{"type":"string"}},"required":["name"]}
@@ -78,6 +85,7 @@ public static class ToolCatalog
     {
         Name = "open_path",
         Description = "Открыть файл или папку",
+        Access = ToolAccess.ConfirmRequired,
         ParametersJson =
             """
             {"type":"object","properties":{"path":{"type":"string"}},"required":["path"]}
@@ -88,6 +96,7 @@ public static class ToolCatalog
     {
         Name = "type_text",
         Description = "Напечатать текст в активном окне ПК",
+        Access = ToolAccess.ConfirmRequired,
         ParametersJson =
             """
             {"type":"object","properties":{"text":{"type":"string"}},"required":["text"]}
@@ -98,6 +107,7 @@ public static class ToolCatalog
     {
         Name = "press_hotkey",
         Description = "Нажать комбинацию, например ctrl c",
+        Access = ToolAccess.ConfirmRequired,
         ParametersJson =
             """
             {"type":"object","properties":{"keys":{"type":"string"}},"required":["keys"]}

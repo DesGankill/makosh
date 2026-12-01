@@ -258,6 +258,20 @@ public sealed class PathGuardTests : IDisposable
         Assert.StartsWith(Path.GetFullPath(Path.Combine(data, "inbox", "phone")), Path.GetFullPath(dest), StringComparison.OrdinalIgnoreCase);
     }
 
+    [Fact]
+    public void Copy_into_inbox_rejects_device_id_traversal()
+    {
+        var data = Path.Combine(Path.GetDirectoryName(_root)!, "data-escape");
+        var srcDir = Path.Combine(_root, "files-escape");
+        Directory.CreateDirectory(srcDir);
+        var src = Path.Combine(srcDir, "note.txt");
+        File.WriteAllText(src, "hello");
+        var paths = PathGuard.ForUser(data, home: _root);
+        Assert.Throws<InboxPathException>(() => paths.CopyIntoInbox(src, ".."));
+        Assert.Throws<InboxPathException>(() => paths.CopyIntoInbox(src, "../outside"));
+        Assert.False(File.Exists(Path.Combine(data, "note.txt")));
+    }
+
     static bool TryJunction(string link, string target)
     {
         var result = Process.Start(new ProcessStartInfo

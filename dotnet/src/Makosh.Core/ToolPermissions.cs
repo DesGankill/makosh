@@ -10,13 +10,18 @@ public enum ToolAccess
 
 public static class ToolPermissions
 {
-    public static ToolAccess Level(string name) =>
-        name switch
+    public static ToolAccess Level(string name)
+    {
+        foreach (var definition in ToolCatalog.All)
         {
-            "recall" or "list_devices" or "list_files" => ToolAccess.ReadOnly,
-            "look_screen" or "remember" => ToolAccess.Safe,
-            "open_app" => ToolAccess.Safe,
-            "open_path" or "send_file" or "type_text" or "press_hotkey" => ToolAccess.ConfirmRequired,
-            _ => ToolAccess.Safe,
-        };
+            if (string.Equals(definition.Name, name, StringComparison.Ordinal))
+            {
+                return definition.Access;
+            }
+        }
+
+        return ToolAccess.Blocked;
+    }
+
+    public static bool IsBlocked(ITool tool) => tool.Definition.Access == ToolAccess.Blocked;
 }

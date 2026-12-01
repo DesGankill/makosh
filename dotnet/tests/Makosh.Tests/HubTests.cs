@@ -141,6 +141,16 @@ public class HubTests : IClassFixture<MakoshWebFactory>
     }
 
     [Fact]
+    public async Task Websocket_replaces_unsafe_device_id()
+    {
+        var (socket, hello) = await ConnectDevice("..");
+        var assigned = hello.GetProperty("device_id").GetString();
+        Assert.NotEqual("..", assigned);
+        Assert.True(Guid.TryParse(assigned, out _));
+        await socket.CloseAsync(WebSocketCloseStatus.NormalClosure, "", CancellationToken.None);
+    }
+
+    [Fact]
     public async Task Chat_speak_true_calls_tts_without_blocking_json()
     {
         _factory.Tts.Reset();

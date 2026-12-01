@@ -68,12 +68,19 @@ public sealed class FakeVisionClient : IVisionClient
     public string? LastPrompt { get; private set; }
     public byte[]? LastJpeg { get; private set; }
 
+    public Exception? FailWith { get; set; }
+
     public Task<string> DescribeAsync(string model, string prompt, byte[] jpeg, CancellationToken cancellationToken = default)
     {
         Called = true;
         LastModel = model;
         LastPrompt = prompt;
         LastJpeg = jpeg;
+        if (FailWith is not null)
+        {
+            throw FailWith;
+        }
+
         return Task.FromResult(Reply);
     }
 }

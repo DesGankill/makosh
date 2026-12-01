@@ -48,6 +48,17 @@ public class VisionRateLimiterTests
         Assert.False(limiter.TryConsume());
         Assert.Equal(0, limiter.CallsLeft());
     }
+
+    [Fact]
+    public void Refund_last_restores_a_slot()
+    {
+        var limiter = new VisionRateLimiter(1, () => 10);
+        Assert.True(limiter.TryConsume());
+        Assert.Equal(0, limiter.CallsLeft());
+        Assert.True(limiter.RefundLast());
+        Assert.Equal(1, limiter.CallsLeft());
+        Assert.False(limiter.RefundLast());
+    }
 }
 
 public class ScreenLookTests
@@ -119,7 +130,7 @@ public class ScreenLookTests
             new FakeVisionClient());
         var text = await look.LookAsync("ocr");
         Assert.Contains("OCR ничего уверенно не разобрал", text, StringComparison.Ordinal);
-        Assert.Contains("не выдумываю интерфейс", text, StringComparison.Ordinal);
+        Assert.Contains("не выдумываю интерфейс", text, StringComparison.OrdinalIgnoreCase);
     }
 
     [Fact]
@@ -225,6 +236,18 @@ public class ScreenLookTests
         var seventh = await look.LookAsync("vision");
         Assert.False(vision.Called);
         Assert.Contains("Лимит облачного зрения исчерпан (6/час)", seventh, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Failed_cloud_vision_does_not_consume_the_hourly_slot()
+    {
+        var look = Make(out _, out _, out _, out var vision, out var limiter, maxPerHour: 1);
+        vision.FailWith = LlmException.FromHttpStatus(503);
+        var text = await look.LookAsync("vision");
+        Assert.True(vision.Called);
+        Assert.Contains("недоступен", text, StringComparison.OrdinalIgnoreCase);
+        Assert.Equal(1, limiter.CallsLeft());
+        Assert.True(limiter.TryConsume());
     }
 
     [Fact]

@@ -89,9 +89,7 @@ public sealed class PathGuard
             throw new InvalidOperationException($"Это не файл: {path}");
         }
 
-        var destDir = Path.Combine(InboxDirectory, deviceId);
-        Directory.CreateDirectory(destDir);
-        var dest = Path.Combine(destDir, Path.GetFileName(path));
+        var dest = InboxPaths.Destination(InboxDirectory, deviceId, Path.GetFileName(path));
         File.Copy(path, dest, overwrite: true);
         return dest;
     }

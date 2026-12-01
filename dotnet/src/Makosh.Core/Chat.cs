@@ -7,6 +7,7 @@ public sealed class ToolDefinition
     public required string Name { get; init; }
     public required string Description { get; init; }
     public required string ParametersJson { get; init; }
+    public ToolAccess Access { get; init; } = ToolAccess.Safe;
 }
 
 public interface ITool

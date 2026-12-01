@@ -75,22 +75,28 @@ public sealed class ScreenLook
                 "Остался OCR (факты):\n" + page.FormatFacts(3000);
         }
 
-        var jpeg = await _jpeg.EncodeAsync(image.FitMaxWidth(_settings.VisionMaxWidth), VisionJpeg.Quality, cancellationToken);
-        var prompt =
-            (string.IsNullOrWhiteSpace(query) ? "" : "Вопрос пользователя: " + query.Trim() + "\n") +
-            "Ответь на вопрос. Это кадр плюс OCR-текст (OCR может врать и быть обрывками). " +
-            "Обнаружено — только кадр и OCR. Не добавляй меню, чаты, ярлыки и приложения, которых нет на кадре и в OCR. " +
-            "Если не уверен — скажи об этом. Не описывай весь экран, если спросили про конкретный объект.\n" +
-            "OCR-фрагменты:\n" +
-            page.FormatFacts(1500);
         string body;
         try
         {
+            var jpeg = await _jpeg.EncodeAsync(image.FitMaxWidth(_settings.VisionMaxWidth), VisionJpeg.Quality, cancellationToken);
+            var prompt =
+                (string.IsNullOrWhiteSpace(query) ? "" : "Вопрос пользователя: " + query.Trim() + "\n") +
+                "Ответь на вопрос. Это кадр плюс OCR-текст (OCR может врать и быть обрывками). " +
+                "Обнаружено — только кадр и OCR. Не добавляй меню, чаты, ярлыки и приложения, которых нет на кадре и в OCR. " +
+                "Если не уверен — скажи об этом. Не описывай весь экран, если спросили про конкретный объект.\n" +
+                "OCR-фрагменты:\n" +
+                page.FormatFacts(1500);
             body = await _vision.DescribeAsync(_settings.VisionModel, prompt, jpeg, cancellationToken);
         }
         catch (LlmException ex)
         {
+            _limiter.RefundLast();
             return ex.UserMessage + "\n" + question + "OCR (факты):\n" + facts;
+        }
+        catch
+        {
+            _limiter.RefundLast();
+            throw;
         }
 
         var left = _limiter.CallsLeft();

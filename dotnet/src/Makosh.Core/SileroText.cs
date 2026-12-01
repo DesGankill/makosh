@@ -21,8 +21,9 @@ public static class SileroText
         var value = Fence.Replace(text, " код ");
         value = Url.Replace(value, " ссылка ");
         value = WinPath.Replace(value, " путь ");
-        value = Markdown.Replace(value, " ");
+        // Сначала имена вроде look_screen, иначе одиночный _ из markdown разобьёт их.
         value = LatinRun.Replace(value, SpeakLatin);
+        value = Markdown.Replace(value, " ");
         var builder = new StringBuilder(value.Length);
         foreach (var ch in value)
         {

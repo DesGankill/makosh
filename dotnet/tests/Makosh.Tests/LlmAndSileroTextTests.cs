@@ -75,5 +75,7 @@ public class LlmProviderTests
         Assert.Equal(ToolAccess.ConfirmRequired, ToolPermissions.Level("type_text"));
         Assert.Equal(ToolAccess.ConfirmRequired, ToolPermissions.Level("press_hotkey"));
         Assert.Equal(ToolAccess.ReadOnly, ToolPermissions.Level("list_files"));
+        Assert.Equal(ToolAccess.Blocked, ToolPermissions.Level("delete_file"));
+        Assert.Equal(ToolAccess.Blocked, ToolPermissions.Level("not_a_tool"));
     }
 }

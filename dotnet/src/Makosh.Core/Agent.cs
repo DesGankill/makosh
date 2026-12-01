@@ -157,7 +157,8 @@ public sealed class Agent
             return $"Неизвестный инструмент: {name}";
         }
 
-        if (ToolPermissions.Level(name) == ToolAccess.Blocked)
+        // ConfirmRequired пока выполняется: канала подтверждения в UI ещё нет.
+        if (ToolPermissions.IsBlocked(tool))
         {
             return $"Инструмент {name} запрещён политикой Makosh.";
         }

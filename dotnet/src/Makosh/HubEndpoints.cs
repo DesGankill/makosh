@@ -9,6 +9,7 @@ namespace Makosh;
 public static class HubEndpoints
 {
     public const string ChatFailureReply = "Не получилось обработать сообщение. Подробности в логе сервера.";
+    public const int MaxWebSocketMessageBytes = 1_048_576;
 
     public static WebApplication MapMakoshHub(this WebApplication app)
     {
@@ -258,7 +259,7 @@ public static class HubEndpoints
             }
 
             deviceId = hello.TryGetProperty("device_id", out var idEl) ? idEl.GetString() ?? "" : "";
-            if (string.IsNullOrWhiteSpace(deviceId))
+            if (string.IsNullOrWhiteSpace(deviceId) || InboxPaths.IsBadSegment(deviceId))
             {
                 deviceId = Guid.NewGuid().ToString();
             }
@@ -365,6 +366,11 @@ public static class HubEndpoints
             {
                 await socket.CloseAsync(WebSocketCloseStatus.NormalClosure, "", cancellationToken);
                 return null;
+            }
+
+            if (buffer.Length + result.Count > MaxWebSocketMessageBytes)
+            {
+                throw new HubJsonException();
             }
 
             buffer.Write(chunk, 0, result.Count);
